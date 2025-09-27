@@ -1,0 +1,46 @@
+const express = require('express');
+const router = express.Router();
+const Task = require('../models/Task'); // Mongoose model
+
+// DELETE /tasks/:id
+router.delete('/:id', async (req, res) => {
+  try {
+    const task = await Task.findByIdAndDelete(req.params.id);
+    if (!task) {
+      return res.status(404).json({ message: 'Task not found' });
+    }
+    res.json({ message: 'Task deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error });
+  }
+});
+
+module.exports = router;
+<!-- Example button in task list -->
+<button 
+  class="delete-btn bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg"
+  data-id="{{task._id}}">
+  Delete
+</button>
+
+<script>
+document.querySelectorAll('.delete-btn').forEach(btn => {
+  btn.addEventListener('click', async function () {
+    const taskId = this.dataset.id;
+    if (confirm('Are you sure you want to delete this task?')) {
+      try {
+        const res = await fetch(`/tasks/${taskId}`, { method: 'DELETE' });
+        if (res.ok) {
+          alert('Task deleted successfully!');
+          location.reload(); // Reload the task list
+        } else {
+          alert('Failed to delete task.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('An error occurred while deleting the task.');
+      }
+    }
+  });
+});
+</script>

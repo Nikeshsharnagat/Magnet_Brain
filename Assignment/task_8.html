@@ -1,0 +1,66 @@
+const express = require('express');
+const router = express.Router();
+const Task = require('../models/Task');
+
+// PATCH /tasks/:id/priority
+router.patch('/:id/priority', async (req, res) => {
+  try {
+    const { priority } = req.body;
+
+    if (!['low', 'medium', 'high'].includes(priority)) {
+      return res.status(400).json({ message: 'Invalid priority value' });
+    }
+
+    const task = await Task.findByIdAndUpdate(
+      req.params.id,
+      { priority },
+      { new: true }
+    );
+
+    if (!task) {
+      return res.status(404).json({ message: 'Task not found' });
+    }
+
+    res.json({ message: 'Priority updated successfully', task });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error });
+  }
+});
+
+module.exports = router;
+<!-- Task item -->
+<div class="flex items-center gap-2">
+  <span class="font-medium">{{task.title}}</span>
+  <select class="priority-dropdown border rounded-lg p-1" data-id="{{task._id}}">
+    <option value="low" {{task.priority === 'low' ? 'selected' : ''}}>Low</option>
+    <option value="medium" {{task.priority === 'medium' ? 'selected' : ''}}>Medium</option>
+    <option value="high" {{task.priority === 'high' ? 'selected' : ''}}>High</option>
+  </select>
+</div>
+
+<script>
+document.querySelectorAll('.priority-dropdown').forEach(dropdown => {
+  dropdown.addEventListener('change', async function () {
+    const taskId = this.dataset.id;
+    const newPriority = this.value;
+
+    try {
+      const res = await fetch(`/tasks/${taskId}/priority`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priority: newPriority })
+      });
+
+      if (res.ok) {
+        alert('Priority updated!');
+        // Optional: dynamically move task in UI
+      } else {
+        alert('Failed to update priority.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('An error occurred while updating priority.');
+    }
+  });
+});
+</script>

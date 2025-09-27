@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task List with Pagination</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+
+  <h2 class="text-3xl font-bold mb-6">📋 Task List</h2>
+
+  <!-- Task List Container -->
+  <div id="taskContainer" class="w-full max-w-3xl bg-white shadow-xl rounded-2xl p-6 space-y-4"></div>
+
+  <!-- Pagination Controls -->
+  <div class="flex justify-center space-x-2 mt-6">
+    <button id="prevBtn" 
+      class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg disabled:opacity-50">
+      ⬅ Prev
+    </button>
+    <button id="nextBtn" 
+      class="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+      Next ➡
+    </button>
+  </div>
+
+  <script>
+    // Sample task data (In real project, this will come from API via Ajax)
+    let tasks = [
+      { id: 1, title: "Fix Login Bug", dueDate: "2025-10-01", status: "pending" },
+      { id: 2, title: "Write Documentation", dueDate: "2025-10-02", status: "completed" },
+      { id: 3, title: "Design Landing Page", dueDate: "2025-10-05", status: "pending" },
+      { id: 4, title: "Optimize Database", dueDate: "2025-10-08", status: "pending" },
+      { id: 5, title: "Prepare Demo", dueDate: "2025-10-10", status: "completed" },
+      { id: 6, title: "Setup CI/CD", dueDate: "2025-10-12", status: "pending" },
+      { id: 7, title: "User Feedback Review", dueDate: "2025-10-13", status: "pending" },
+      { id: 8, title: "Refactor Codebase", dueDate: "2025-10-14", status: "pending" },
+      { id: 9, title: "Team Meeting", dueDate: "2025-10-15", status: "completed" },
+      { id: 10, title: "Security Audit", dueDate: "2025-10-18", status: "pending" },
+    ];
+
+    let currentPage = 1;
+    const pageSize = 3; // Number of tasks per page
+    const taskContainer = document.getElementById("taskContainer");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function renderTasks() {
+      taskContainer.innerHTML = "";
+
+      // Simulate Ajax call (setTimeout to mimic API delay)
+      setTimeout(() => {
+        const start = (currentPage - 1) * pageSize;
+        const paginatedTasks = tasks.slice(start, start + pageSize);
+
+        if (paginatedTasks.length === 0) {
+          taskContainer.innerHTML = `<p class="text-gray-500 text-center">No tasks found.</p>`;
+          return;
+        }
+
+        paginatedTasks.forEach(task => {
+          const taskCard = document.createElement("div");
+          taskCard.className = "flex justify-between items-center p-4 border rounded-lg shadow-sm bg-gray-50";
+
+          taskCard.innerHTML = `
+            <div>
+              <h3 class="text-lg font-semibold">${task.title}</h3>
+              <p class="text-sm text-gray-500">Due: ${task.dueDate}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-sm font-medium ${
+              task.status === "completed" ? "bg-green-200 text-green-700" : "bg-yellow-200 text-yellow-700"
+            }">
+              ${task.status}
+            </span>
+          `;
+
+          taskContainer.appendChild(taskCard);
+        });
+
+        // Disable prev/next buttons appropriately
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = start + pageSize >= tasks.length;
+      }, 300); // 300ms fake loading delay
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTasks();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if ((currentPage * pageSize) < tasks.length) {
+        currentPage++;
+        renderTasks();
+      }
+    });
+
+    // Initial render
+    renderTasks();
+  </script>
+</body>
+</html>

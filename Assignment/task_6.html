@@ -1,0 +1,64 @@
+const express = require('express');
+const router = express.Router();
+const Task = require('../models/Task'); // Mongoose model
+
+// PATCH /tasks/:id/status
+router.patch('/:id/status', async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    if (!['pending', 'in-progress', 'completed'].includes(status)) {
+      return res.status(400).json({ message: 'Invalid status value' });
+    }
+
+    const task = await Task.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+
+    if (!task) {
+      return res.status(404).json({ message: 'Task not found' });
+    }
+
+    res.json({ message: 'Status updated successfully', task });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error });
+  }
+});
+
+module.exports = router;
+<!-- Example in task list -->
+<div class="flex items-center gap-2">
+  <select class="status-dropdown border rounded-lg p-1" data-id="{{task._id}}">
+    <option value="pending" {{task.status === 'pending' ? 'selected' : ''}}>Pending</option>
+    <option value="in-progress" {{task.status === 'in-progress' ? 'selected' : ''}}>In Progress</option>
+    <option value="completed" {{task.status === 'completed' ? 'selected' : ''}}>Completed</option>
+  </select>
+</div>
+
+<script>
+document.querySelectorAll('.status-dropdown').forEach(dropdown => {
+  dropdown.addEventListener('change', async function () {
+    const taskId = this.dataset.id;
+    const newStatus = this.value;
+
+    try {
+      const res = await fetch(`/tasks/${taskId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      if (res.ok) {
+        alert('Task status updated!');
+      } else {
+        alert('Failed to update status.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('An error occurred while updating status.');
+    }
+  });
+});
+</script>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Creation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+  <!-- Task Creation Form -->
+  <div class="bg-white shadow-xl rounded-2xl p-8 w-full max-w-lg">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Create New Task</h2>
+    
+    <form id="taskForm" class="space-y-4">
+      <!-- Title -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Task Title</label>
+        <input type="text" id="title" required
+          class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" 
+          placeholder="Enter task title" />
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Description</label>
+        <textarea id="description" rows="3" required
+          class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+          placeholder="Enter task description"></textarea>
+      </div>
+
+      <!-- Due Date -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Due Date</label>
+        <input type="date" id="dueDate" required
+          class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+
+      <!-- Priority -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Priority</label>
+        <select id="priority" required
+          class="mt-1 block w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <option value="">Select Priority</option>
+          <option value="high">🔴 High</option>
+          <option value="medium">🟠 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit"
+        class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+        Add Task
+      </button>
+    </form>
+
+    <!-- Display Task List -->
+    <div id="taskList" class="mt-6 space-y-3"></div>
+  </div>
+
+  <script>
+    const taskForm = document.getElementById("taskForm");
+    const taskList = document.getElementById("taskList");
+
+    taskForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const title = document.getElementById("title").value;
+      const description = document.getElementById("description").value;
+      const dueDate = document.getElementById("dueDate").value;
+      const priority = document.getElementById("priority").value;
+
+      // Create Task Card
+      const taskCard = document.createElement("div");
+      taskCard.className = `p-4 rounded-xl shadow-md border ${
+        priority === "high" ? "border-red-400" :
+        priority === "medium" ? "border-yellow-400" : "border-green-400"
+      } bg-gray-50`;
+
+      taskCard.innerHTML = `
+        <h3 class="text-lg font-semibold">${title}</h3>
+        <p class="text-gray-600">${description}</p>
+        <p class="text-sm text-gray-500">Due: ${dueDate}</p>
+        <p class="text-sm font-medium ${
+          priority === "high" ? "text-red-500" :
+          priority === "medium" ? "text-yellow-600" : "text-green-600"
+        }">Priority: ${priority}</p>
+      `;
+
+      taskList.appendChild(taskCard);
+      taskForm.reset();
+    });
+  </script>
+</body>
+</html>
